@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Marketplace",
@@ -13,22 +16,30 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR">
-      <body className="bg-gray-50 min-h-screen">
-        <header className="bg-white shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-            <Link href="/" className="text-xl font-bold text-gray-900">
-              Marketplace
+    <html lang="pt-BR" className={inter.variable}>
+      <body className="bg-white min-h-screen font-sans text-gray-900 antialiased">
+        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
+          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <Link href="/" className="text-lg font-semibold tracking-tight">
+              marketplace
             </Link>
-            <Link
-              href="/products/new"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
-            >
-              Novo Produto
-            </Link>
+            <nav className="flex items-center gap-6">
+              <Link
+                href="/categories"
+                className="text-sm text-gray-500 hover:text-gray-900"
+              >
+                Categorias
+              </Link>
+              <Link
+                href="/products/new"
+                className="text-sm bg-gray-900 text-white px-4 py-2 rounded-full hover:bg-gray-800"
+              >
+                Novo Produto
+              </Link>
+            </nav>
           </div>
         </header>
-        <main className="max-w-7xl mx-auto px-4 py-8">{children}</main>
+        <main className="max-w-6xl mx-auto px-6 py-12">{children}</main>
       </body>
     </html>
   );

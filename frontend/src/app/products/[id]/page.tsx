@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Product } from "@/types";
 import { getProduct, deleteProduct } from "@/lib/api";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { getImageUrl } from "@/lib/image";
+import PageTransition from "@/components/PageTransition";
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -37,24 +38,41 @@ export default function ProductDetailPage() {
   };
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">Carregando...</div>;
+    return (
+      <div className="animate-pulse max-w-4xl">
+        <div className="h-4 bg-gray-100 rounded w-16 mb-8" />
+        <div className="grid md:grid-cols-2 gap-12">
+          <div className="aspect-square bg-gray-100 rounded-2xl" />
+          <div className="space-y-4">
+            <div className="h-8 bg-gray-100 rounded w-3/4" />
+            <div className="h-4 bg-gray-100 rounded w-1/4" />
+            <div className="h-6 bg-gray-100 rounded w-1/3 mt-4" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!product) {
-    return <div className="text-center py-12 text-gray-500">Produto nao encontrado</div>;
+    return <div className="text-center py-24 text-gray-400">Produto nao encontrado</div>;
   }
 
-  const imageUrl = product.image_url ? `${API_URL}${product.image_url}` : null;
+  const imageUrl = getImageUrl(product.image_url);
 
   return (
-    <div className="max-w-4xl">
-      <Link href="/" className="text-blue-600 hover:underline text-sm mb-4 inline-block">
-        &larr; Voltar
-      </Link>
+    <PageTransition>
+      <div className="max-w-4xl">
+        <Link href="/" className="text-sm text-gray-400 hover:text-gray-900 mb-8 inline-block">
+          &larr; Voltar
+        </Link>
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
-        <div className="md:flex">
-          <div className="md:w-1/2 aspect-square bg-gray-100">
+        <div className="grid md:grid-cols-2 gap-12">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="aspect-square bg-gray-50 rounded-2xl overflow-hidden"
+          >
             {imageUrl ? (
               <img
                 src={imageUrl}
@@ -62,67 +80,64 @@ export default function ProductDetailPage() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
-                <svg
-                  className="w-24 h-24"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+              <div className="w-full h-full flex items-center justify-center text-gray-300">
+                <svg className="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeWidth={1.5}
+                    strokeWidth={1}
                     d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
               </div>
             )}
-          </div>
+          </motion.div>
 
-          <div className="p-6 md:w-1/2">
-            <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">{product.name}</h1>
-                {product.category && (
-                  <span className="inline-block mt-1 px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                    {product.category.name}
-                  </span>
-                )}
-              </div>
-              <p className="text-2xl font-bold text-green-600">
-                R$ {product.price.toFixed(2)}
-              </p>
-            </div>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
+          >
+            {product.category && (
+              <span className="text-xs text-gray-400 uppercase tracking-wide">
+                {product.category.name}
+              </span>
+            )}
+            <h1 className="text-2xl font-semibold tracking-tight mt-1">
+              {product.name}
+            </h1>
+            <p className="text-2xl font-semibold mt-4">
+              R$ {product.price.toFixed(2)}
+            </p>
 
             {product.description && (
-              <p className="mt-4 text-gray-600 leading-relaxed">
+              <p className="mt-6 text-gray-500 leading-relaxed text-sm">
                 {product.description}
               </p>
             )}
 
-            <div className="mt-8 flex gap-3">
+            <div className="mt-10 flex gap-3">
               <Link
                 href={`/products/${product.id}/edit`}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-6 py-2.5 bg-gray-900 text-white text-sm rounded-full hover:bg-gray-800"
               >
                 Editar
               </Link>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                className="px-6 py-2.5 text-sm text-red-500 hover:text-red-700 disabled:opacity-50"
               >
                 {deleting ? "Excluindo..." : "Excluir"}
               </button>
             </div>
 
-            <p className="mt-6 text-xs text-gray-400">
-              Criado em {new Date(product.created_at).toLocaleDateString("pt-BR")}
+            <p className="mt-8 text-xs text-gray-300">
+              Adicionado em {new Date(product.created_at).toLocaleDateString("pt-BR")}
             </p>
-          </div>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

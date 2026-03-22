@@ -8,6 +8,8 @@ import SearchBar from "@/components/SearchBar";
 import CategoryFilter from "@/components/CategoryFilter";
 import PriceFilter from "@/components/PriceFilter";
 import Pagination from "@/components/Pagination";
+import { ProductGridSkeleton } from "@/components/Skeleton";
+import PageTransition from "@/components/PageTransition";
 
 export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -55,8 +57,15 @@ export default function HomePage() {
   };
 
   return (
-    <div>
-      <div className="space-y-4 mb-8">
+    <PageTransition>
+      <div className="mb-10">
+        <h1 className="text-3xl font-semibold tracking-tight">Produtos</h1>
+        <p className="mt-1 text-gray-500 text-sm">
+          {total} produto{total !== 1 ? "s" : ""} encontrado{total !== 1 ? "s" : ""}
+        </p>
+      </div>
+
+      <div className="space-y-6 mb-10">
         <SearchBar
           value={search}
           onChange={(v) => {
@@ -73,39 +82,38 @@ export default function HomePage() {
               handleFilterChange();
             }}
           />
-          <PriceFilter
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            onMinChange={(v) => {
-              setMinPrice(v);
-              handleFilterChange();
-            }}
-            onMaxChange={(v) => {
-              setMaxPrice(v);
-              handleFilterChange();
-            }}
-          />
-          <span className="text-sm text-gray-500">
-            {total} produto{total !== 1 ? "s" : ""} encontrado{total !== 1 ? "s" : ""}
-          </span>
+          <div className="ml-auto">
+            <PriceFilter
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              onMinChange={(v) => {
+                setMinPrice(v);
+                handleFilterChange();
+              }}
+              onMaxChange={(v) => {
+                setMaxPrice(v);
+                handleFilterChange();
+              }}
+            />
+          </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-500">Carregando...</div>
+        <ProductGridSkeleton />
       ) : products.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
-          Nenhum produto encontrado
+        <div className="text-center py-24">
+          <p className="text-gray-400 text-lg">Nenhum produto encontrado</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
+          {products.map((product, i) => (
+            <ProductCard key={product.id} product={product} index={i} />
           ))}
         </div>
       )}
 
       <Pagination page={page} pages={pages} onChange={setPage} />
-    </div>
+    </PageTransition>
   );
 }

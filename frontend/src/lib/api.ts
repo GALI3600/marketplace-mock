@@ -56,6 +56,10 @@ export async function createCategory(name: string) {
   });
 }
 
+export async function deleteCategory(id: number) {
+  return fetchApi<void>(`/api/categories/${id}`, { method: "DELETE" });
+}
+
 // Upload
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();

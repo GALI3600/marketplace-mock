@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
+
 interface PaginationProps {
   page: number;
   pages: number;
@@ -20,31 +22,32 @@ export default function Pagination({ page, pages, onChange }: PaginationProps) {
   };
 
   return (
-    <div className="flex items-center justify-center gap-1 mt-8">
+    <div className="flex items-center justify-center gap-2 mt-16">
       <button
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
-        className="px-3 py-2 rounded-lg text-sm border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="px-3 py-2 rounded-lg text-sm text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed"
       >
         Anterior
       </button>
       {getPageNumbers().map((num) => (
-        <button
+        <motion.button
           key={num}
+          whileTap={{ scale: 0.9 }}
           onClick={() => onChange(num)}
-          className={`px-3 py-2 rounded-lg text-sm border ${
+          className={`w-9 h-9 rounded-full text-sm flex items-center justify-center ${
             num === page
-              ? "bg-blue-600 text-white border-blue-600"
-              : "border-gray-300 hover:bg-gray-50"
+              ? "bg-gray-900 text-white"
+              : "text-gray-500 hover:bg-gray-100"
           }`}
         >
           {num}
-        </button>
+        </motion.button>
       ))}
       <button
         onClick={() => onChange(page + 1)}
         disabled={page >= pages}
-        className="px-3 py-2 rounded-lg text-sm border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="px-3 py-2 rounded-lg text-sm text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed"
       >
         Proximo
       </button>

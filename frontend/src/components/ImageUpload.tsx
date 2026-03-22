@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { uploadImage } from "@/lib/api";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { getImageUrl } from "@/lib/image";
 
 interface ImageUploadProps {
   value: string;
@@ -30,22 +30,31 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
     }
   };
 
-  const imageUrl = value ? `${API_URL}${value}` : null;
+  const imageUrl = getImageUrl(value || null);
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
+      <label className="block text-sm font-medium text-gray-700 mb-2">
         Imagem
       </label>
-      <div className="flex items-center gap-4">
-        {imageUrl && (
-          <img
-            src={imageUrl}
-            alt="Preview"
-            className="w-20 h-20 object-cover rounded-lg border"
-          />
-        )}
-        <label className="cursor-pointer bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+      <div className="flex items-center gap-5">
+        <AnimatePresence mode="wait">
+          {imageUrl && (
+            <motion.img
+              key={imageUrl}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              src={imageUrl}
+              alt="Preview"
+              className="w-24 h-24 object-cover rounded-xl"
+            />
+          )}
+        </AnimatePresence>
+        <label className="cursor-pointer inline-flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100 hover:border-gray-300">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 16v-8m-4 4l4-4 4 4m5 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2" />
+          </svg>
           {uploading ? "Enviando..." : "Escolher imagem"}
           <input
             type="file"
@@ -56,7 +65,7 @@ export default function ImageUpload({ value, onChange }: ImageUploadProps) {
           />
         </label>
       </div>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
     </div>
   );
 }

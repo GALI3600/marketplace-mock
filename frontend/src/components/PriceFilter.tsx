@@ -15,7 +15,7 @@ export default function PriceFilter({
 }: PriceFilterProps) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-gray-600">Preco:</span>
+      <span className="text-xs text-gray-400 uppercase tracking-wide">Preco</span>
       <input
         type="number"
         value={minPrice}
@@ -23,9 +23,9 @@ export default function PriceFilter({
         placeholder="Min"
         min="0"
         step="0.01"
-        className="w-24 border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-24 bg-gray-50 rounded-lg px-3 py-2 text-sm border border-transparent focus:border-gray-300 focus:bg-white"
       />
-      <span className="text-gray-400">-</span>
+      <span className="text-gray-300">—</span>
       <input
         type="number"
         value={maxPrice}
@@ -33,7 +33,7 @@ export default function PriceFilter({
         placeholder="Max"
         min="0"
         step="0.01"
-        className="w-24 border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-24 bg-gray-50 rounded-lg px-3 py-2 text-sm border border-transparent focus:border-gray-300 focus:bg-white"
       />
     </div>
   );

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Product, ProductFormData } from "@/types";
 import { getProduct, updateProduct } from "@/lib/api";
 import ProductForm from "@/components/ProductForm";
+import PageTransition from "@/components/PageTransition";
 
 export default function EditProductPage() {
   const params = useParams();
@@ -22,11 +23,23 @@ export default function EditProductPage() {
   }, [params.id, router]);
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-500">Carregando...</div>;
+    return (
+      <div className="animate-pulse max-w-xl">
+        <div className="h-8 bg-gray-100 rounded w-1/3 mb-8" />
+        <div className="space-y-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i}>
+              <div className="h-4 bg-gray-100 rounded w-1/4 mb-2" />
+              <div className="h-12 bg-gray-100 rounded-xl" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
   }
 
   if (!product) {
-    return <div className="text-center py-12 text-gray-500">Produto nao encontrado</div>;
+    return <div className="text-center py-24 text-gray-400">Produto nao encontrado</div>;
   }
 
   const initialData: ProductFormData = {
@@ -38,8 +51,8 @@ export default function EditProductPage() {
   };
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Editar Produto</h1>
+    <PageTransition>
+      <h1 className="text-3xl font-semibold tracking-tight mb-8">Editar Produto</h1>
       <ProductForm
         initialData={initialData}
         onSubmit={async (data) => {
@@ -47,6 +60,6 @@ export default function EditProductPage() {
         }}
         submitLabel="Salvar Alteracoes"
       />
-    </div>
+    </PageTransition>
   );
 }
